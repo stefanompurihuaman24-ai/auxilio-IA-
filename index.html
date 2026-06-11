@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Auxilio IA</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:
+linear-gradient(
+135deg,
+#020617,
+#0f172a,
+#1e3a8a,
+#2563eb
+);
+
+min-height:100vh;
+
+display:flex;
+justify-content:center;
+align-items:center;
+
+padding:20px;
+overflow:hidden;
+}
+
+.app{
+
+width:100%;
+max-width:900px;
+
+height:92vh;
+
+background:
+rgba(255,255,255,0.08);
+
+backdrop-filter:blur(15px);
+
+border:1px solid rgba(255,255,255,0.15);
+
+border-radius:30px;
+
+overflow:hidden;
+
+box-shadow:
+0 20px 50px rgba(0,0,0,.5);
+
+display:flex;
+flex-direction:column;
+}
+
+.header{
+
+background:
+rgba(0,0,0,.2);
+
+padding:20px;
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+
+border-bottom:
+1px solid rgba(255,255,255,.1);
+
+}
+
+.logo{
+
+display:flex;
+align-items:center;
+gap:12px;
+
+color:white;
+}
+
+.logo h1{
+font-size:28px;
+}
+
+.logo p{
+font-size:13px;
+opacity:.8;
+}
+
+.controles{
+display:flex;
+gap:10px;
+}
+
+.control-btn{
+
+border:none;
+
+background:
+rgba(255,255,255,.1);
+
+color:white;
+
+padding:10px 15px;
+
+border-radius:12px;
+
+cursor:pointer;
+}
+
+.control-btn:hover{
+background:
+rgba(255,255,255,.2);
+}
+
+.chat{
+
+flex:1;
+
+overflow-y:auto;
+
+padding:25px;
+
+display:flex;
+flex-direction:column;
+
+gap:15px;
+
+}
+
+.mensaje{
+
+max-width:80%;
+
+padding:14px 18px;
+
+border-radius:18px;
+
+line-height:1.6;
+
+animation:aparecer .3s ease;
+}
+
+@keyframes aparecer{
+
+from{
+opacity:0;
+transform:translateY(10px);
+}
+
+to{
+opacity:1;
+transform:translateY(0);
+}
+
+}
+
+.usuario{
+
+align-self:flex-end;
+
+background:
+linear-gradient(
+135deg,
+#2563eb,
+#1d4ed8
+);
+
+color:white;
+}
+
+.bot{
+
+align-self:flex-start;
+
+background:
+rgba(255,255,255,.12);
+
+color:white;
+
+border:
+1px solid rgba(255,255,255,.1);
+}
+
+.input-area{
+
+padding:20px;
+
+display:flex;
+
+gap:10px;
+
+background:
+rgba(0,0,0,.15);
+
+border-top:
+1px solid rgba(255,255,255,.1);
+}
+
+#consulta{
+
+flex:1;
+
+padding:15px;
+
+border:none;
+
+outline:none;
+
+border-radius:15px;
+
+background:
+rgba(255,255,255,.12);
+
+color:white;
+
+font-size:15px;
+}
+
+#consulta::placeholder{
+color:#cbd5e1;
+}
+
+.btn{
+
+border:none;
+
+padding:15px 18px;
+
+border-radius:15px;
+
+cursor:pointer;
+
+font-weight:bold;
+}
+
+.enviar{
+
+background:#2563eb;
+color:white;
+}
+
+.microfono{
+
+background:#dc2626;
+color:white;
+}
+
+.biblioteca{
+
+position:fixed;
+
+top:0;
+right:-400px;
+
+width:350px;
+height:100%;
+
+background:#0f172a;
+
+padding:20px;
+
+transition:.4s;
+
+overflow-y:auto;
+
+z-index:999;
+}
+
+.biblioteca.ativa{
+right:0;
+}
+
+.biblioteca h2{
+color:white;
+margin-bottom:15px;
+}
+
+.tema{
+
+background:
+rgba(255,255,255,.08);
+
+padding:12px;
+
+border-radius:10px;
+
+margin-bottom:10px;
+
+cursor:pointer;
+
+color:white;
+}
+
+.tema:hover{
+background:
+rgba(255,255,255,.15);
+}
+
+.dark-indicator{
+
+font-size:12px;
+color:#cbd5e1;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="header">
+
+<div class="logo">
+
+<div style="font-size:45px;">
+🚑
+</div>
+
+<div>
+<h1>Auxilio IA</h1>
+<p>
+Asistente Inteligente de Primeros Auxilios
+</p>
+</div>
+
+</div>
+
+<div class="controles">
+
+<button
+class="control-btn"
+onclick="abrirBiblioteca()">
+📚 Biblioteca </button>
+
+<button
+class="control-btn"
+onclick="toggleModo()">
+🌙 Tema </button>
+
+</div>
+
+</div>
+
+<div
+class="chat"
+id="chat">
+
+<div class="mensaje bot">
+
+👋 Hola.
+
+Soy Auxilio IA.
+
+Describe lo ocurrido y trataré de orientarte con información básica de primeros auxilios.
+
+Puedes escribir o utilizar el micrófono.
+
+</div>
+
+</div>
+
+<div class="input-area">
+
+<input
+type="text"
+id="consulta"
+placeholder="Describe la emergencia...">
+
+<button
+class="btn microfono"
+id="microfono">
+🎤 </button>
+
+<button
+class="btn enviar"
+onclick="analizar()">
+Enviar </button>
+
+</div>
+
+</div>
+
+<div
+class="biblioteca"
+id="biblioteca">
+
+<h2>📚 Biblioteca</h2>
+
+<div class="tema">
+🩸 Sangrado
+</div>
+
+<div class="tema">
+🔥 Quemaduras
+</div>
+
+<div class="tema">
+🤕 Fracturas
+</div>
+
+<div class="tema">
+🦶 Esguinces
+</div>
+
+<div class="tema">
+😵 Desmayos
+</div>
+
+<div class="tema">
+🫁 Atragantamiento
+</div>
+
+<div class="tema">
+⚡ Electrocución
+</div>
+
+<div class="tema">
+🐝 Picaduras
+</div>
+
+<div class="tema">
+🐕 Mordeduras
+</div>
+
+<div class="tema">
+☠️ Intoxicación
+</div>
+
+<div class="tema">
+❤️ RCP
+</div>
+
+</div>
+
+<script>
+
+let modoOscuro = true;
+
+function abrirBiblioteca(){
+
+document
+.getElementById("biblioteca")
+.classList
+.toggle("ativa");
+
+}
+
+function toggleModo(){
+
+modoOscuro = !modoOscuro;
+
+if(!modoOscuro){
+
+document.body.style.background =
+"linear-gradient(135deg,#dbeafe,#bfdbfe,#93c5fd)";
+
+}else{
+
+document.body.style.background =
+"linear-gradient(135deg,#020617,#0f172a,#1e3a8a,#2563eb)";
+
+}
+
+}
+
+function agregarMensaje(
+texto,
+tipo
+){
+
+const div =
+document.createElement("div");
+
+div.className =
+"mensaje " + tipo;
+
+div.innerHTML = texto;
+
+document
+.getElementById("chat")
+.appendChild(div);
+
+document
+.getElementById("chat")
+.scrollTop =
+document
+.getElementById("chat")
+.scrollHeight;
+
+}
+
+const emergencias = {
+
+sangrado:{
+palabras:[
+"sangrado","sangre","corte","herida",
+"hemorragia","sale sangre","me corté",
+"me corte","cuchillo"
+],
+
+pregunta:
+"🩸 ¿El sangrado es leve, moderado o abundante?",
+
+respuesta:
+"🩸 Parece existir una herida con sangrado. Mantén la calma. Aplica presión continua utilizando una tela o gasa limpia sobre la zona afectada. Si la lesión se encuentra en una extremidad, procura mantenerla elevada para ayudar a disminuir la pérdida de sangre."
+},
+
+quemadura:{
+palabras:[
+"quemadura","quemé","queme",
+"agua caliente","aceite","fuego",
+"me quemé","me queme"
+],
+
+pregunta:
+"🔥 ¿La quemadura fue causada por fuego, líquido caliente, electricidad o una sustancia química?",
+
+respuesta:
+"🔥 La situación parece corresponder a una quemadura. Enfría cuidadosamente la zona afectada utilizando agua corriente fresca durante varios minutos. Evita aplicar hielo directamente o productos caseros sobre la lesión."
+},
+
+fractura:{
+palabras:[
+"fractura","fracturado",
+"rotura","hueso roto",
+"brazo roto","pierna rota",
+"me caí","me cai",
+"golpe fuerte"
+],
+
+pregunta:
+"🤕 ¿Puedes mover la zona afectada normalmente o el movimiento produce mucho dolor?",
+
+respuesta:
+"🤕 Podría tratarse de una fractura o lesión importante. Evita mover innecesariamente la zona lesionada. Si es posible, mantenla estable y reduce la actividad física mientras observas la evolución de los síntomas."
+},
+
+esguince:{
+palabras:[
+"esguince",
+"torcedura",
+"me doblé",
+"me doble",
+"tobillo",
+"inflamado"
+],
+
+pregunta:
+"🦶 ¿Existe inflamación o dificultad para apoyar la extremidad?",
+
+respuesta:
+"🦶 Los síntomas podrían indicar una torcedura o esguince. Procura reposar la articulación afectada y aplica frío envuelto en una tela durante intervalos cortos."
+},
+
+desmayo:{
+palabras:[
+"desmayo",
+"inconsciente",
+"perdió el conocimiento",
+"se desmayó",
+"se desmayo"
+],
+
+pregunta:
+"😵 ¿La persona recuperó la conciencia rápidamente?",
+
+respuesta:
+"😵 Si una persona perdió el conocimiento, es importante observar su respiración, mantener la calma y vigilar cualquier cambio en su estado general."
+},
+
+atragantamiento:{
+palabras:[
+"atragantó",
+"atraganto",
+"atorado",
+"ahoga",
+"ahogando",
+"no puede respirar"
+],
+
+pregunta:
+"🫁 ¿La persona puede hablar o toser por sí misma?",
+
+respuesta:
+"🫁 La situación parece relacionada con un atragantamiento. Observa si la persona puede emitir sonidos, hablar o toser. Mantén la calma y evalúa continuamente la respiración."
+},
+
+fiebre:{
+palabras:[
+"fiebre",
+"temperatura alta",
+"calentura"
+],
+
+pregunta:
+"🌡️ ¿La fiebre está acompañada por escalofríos o malestar general?",
+
+respuesta:
+"🌡️ Mantente hidratado, procura descansar y controla periódicamente la temperatura corporal. Permanecer en un ambiente fresco puede ayudar a sentirse más cómodo."
+},
+
+picadura:{
+palabras:[
+"picadura",
+"abeja",
+"avispa",
+"insecto",
+"me picó",
+"me pico"
+],
+
+pregunta:
+"🐝 ¿Existe mucha inflamación o dificultad para respirar?",
+
+respuesta:
+"🐝 Lava cuidadosamente la zona afectada y aplica frío local envuelto en una tela para ayudar a reducir la inflamación."
+},
+
+mordedura:{
+palabras:[
+"mordedura",
+"perro",
+"gato",
+"animal",
+"me mordió",
+"me mordio"
+],
+
+pregunta:
+"🐕 ¿La herida es superficial o profunda?",
+
+respuesta:
+"🐕 Lava la zona afectada con abundante agua y jabón. Mantén la herida limpia y observa posibles signos de inflamación."
+},
+
+electrocucion:{
+palabras:[
+"electrocución",
+"electrocuté",
+"corriente",
+"electricidad",
+"enchufe",
+"cable"
+],
+
+pregunta:
+"⚡ ¿La persona continúa en contacto con la fuente eléctrica?",
+
+respuesta:
+"⚡ Las lesiones eléctricas pueden afectar tanto la piel como otras partes del cuerpo. Antes de acercarte, asegúrate de que la fuente eléctrica ya no represente peligro."
+},
+
+intoxicacion:{
+palabras:[
+"intoxicación",
+"intoxicado",
+"veneno",
+"sustancia",
+"producto químico",
+"quimico"
+],
+
+pregunta:
+"☠️ ¿Qué sustancia o producto fue ingerido o inhalado?",
+
+respuesta:
+"☠️ Las intoxicaciones pueden tener diferentes causas. Intenta identificar la sustancia involucrada y observa cuidadosamente los síntomas presentes."
+},
+
+convulsion:{
+palabras:[
+"convulsión",
+"convulsion",
+"ataque",
+"epiléptico",
+"epileptico"
+],
+
+pregunta:
+"⚠️ ¿La persona ya terminó de convulsionar?",
+
+respuesta:
+"⚠️ Durante una convulsión es importante evitar movimientos bruscos alrededor de la persona y protegerla de objetos con los que pueda golpearse."
+}
+
+};
+
+let esperandoSeguimiento = false;
+
+function analizar(){
+
+const input =
+document.getElementById("consulta");
+
+const texto =
+input.value
+.trim()
+.toLowerCase();
+
+if(texto === ""){
+return;
+}
+
+agregarMensaje(
+input.value,
+"usuario"
+);
+
+let mejorCategoria = null;
+let mejorPuntaje = 0;
+
+for(let categoria in emergencias){
+
+let puntaje = 0;
+
+emergencias[categoria]
+.palabras
+.forEach(palabra=>{
+
+if(texto.includes(palabra)){
+puntaje++;
+}
+
+});
+
+if(puntaje > mejorPuntaje){
+
+mejorPuntaje = puntaje;
+mejorCategoria = categoria;
+
+}
+
+}
+
+if(mejorCategoria){
+
+setTimeout(()=>{
+
+agregarMensaje(
+emergencias[mejorCategoria]
+.pregunta,
+"bot"
+);
+
+setTimeout(()=>{
+
+agregarMensaje(
+emergencias[mejorCategoria]
+.respuesta,
+"bot"
+);
+
+},1200);
+
+},500);
+
+}else{
+
+setTimeout(()=>{
+
+agregarMensaje(
+"🤖 No estoy completamente seguro de la situación. Intenta describir qué ocurrió, qué parte del cuerpo está afectada y qué síntomas observas.",
+"bot"
+);
+
+},500);
+
+}
+
+input.value = "";
+
+}
+/* ===== MICRÓFONO ===== */
+
+if('webkitSpeechRecognition' in window){
+
+const reconocimiento =
+new webkitSpeechRecognition();
+
+reconocimiento.lang = "es-ES";
+
+reconocimiento.continuous = false;
+
+reconocimiento.interimResults = false;
+
+document
+.getElementById("microfono")
+.addEventListener(
+"click",
+()=>{
+
+agregarMensaje(
+"🎤 Escuchando...",
+"bot"
+);
+
+reconocimiento.start();
+
+}
+);
+
+reconocimiento.onresult =
+function(event){
+
+const texto =
+event.results[0][0]
+.transcript;
+
+document
+.getElementById("consulta")
+.value = texto;
+
+};
+
+}
+
+/* ===== HISTORIAL ===== */
+
+function guardarHistorial(){
+
+localStorage.setItem(
+"auxilio_chat",
+document
+.getElementById("chat")
+.innerHTML
+);
+
+}
+
+function cargarHistorial(){
+
+const historial =
+localStorage.getItem(
+"auxilio_chat"
+);
+
+if(historial){
+
+document
+.getElementById("chat")
+.innerHTML =
+historial;
+
+}
+
+}
+
+const agregarMensajeOriginal =
+agregarMensaje;
+
+agregarMensaje =
+function(texto,tipo){
+
+agregarMensajeOriginal(
+texto,
+tipo
+);
+
+guardarHistorial();
+
+};
+
+/* ===== BOTÓN DE EMERGENCIA ===== */
+
+const botonEmergencia =
+document.createElement(
+"button"
+);
+
+botonEmergencia.innerHTML =
+"🚨 Emergencia";
+
+botonEmergencia.className =
+"control-btn";
+
+botonEmergencia.onclick =
+function(){
+
+agregarMensaje(
+"🚨 Si existe una situación grave, mantén la calma, verifica el estado de la persona afectada y proporciona información clara sobre lo ocurrido a los servicios de emergencia de tu localidad.",
+"bot"
+);
+
+};
+
+document
+.querySelector(".controles")
+.appendChild(
+botonEmergencia
+);
+
+/* ===== ENTER PARA ENVIAR ===== */
+
+document
+.getElementById("consulta")
+.addEventListener(
+"keypress",
+function(e){
+
+if(e.key==="Enter"){
+
+analizar();
+
+}
+
+}
+);
+
+/* ===== MENSAJE INICIAL ===== */
+
+setTimeout(()=>{
+
+agregarMensaje(
+"🤖 Sistema listo. Puedes describir síntomas, accidentes, caídas, quemaduras, heridas, fracturas, fiebre, intoxicaciones, convulsiones y muchas otras situaciones.",
+"bot"
+);
+
+},1000);
+
+/* ===== CARGAR HISTORIAL ===== */
+
+cargarHistorial();
+
+</script>
+
+</body>
+</html>
